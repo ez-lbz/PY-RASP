@@ -1,0 +1,8 @@
+{
+  "base_url": "https://globalai.vip/v1",
+  "model": "gemini-3.1-flash-lite-preview",
+  "api_key": "sk-UWJekD1EH8Hu0kyP4hIi2gMZSwEjkfRsiI3DWAgKXrSeyaOm",
+  "temperature": 0.1,
+  "timeout": 60,
+  "max_tokens": 1800
+}

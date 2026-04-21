@@ -1,6 +1,6 @@
 # FastAPI RASP Demo
 
-演示 **PY-RASP** 在 FastAPI 框架下对各类危险操作的拦截效果。
+演示 **PY-RASP** 在 FastAPI 框架下的 IAST 观测能力，默认运行在 observe 模式（记录请求、事件、发现）。
 
 ## 快速启动
 
@@ -35,6 +35,15 @@ uvicorn app:app --host 0.0.0.0 --port 5002
 | `/demo/archive` | GET | `zipfile.extractall` / `shutil.unpack_archive` |
 | `/demo/pathlib?path=/etc/shadow` | GET | `pathlib.read_bytes` / `write_bytes` |
 
-## 日志
+## 存储
 
-RASP 拦截日志写入 `logs/fastapi_rasp.log`（JSON Lines 格式）。
+- 兼容 JSONL: `logs/fastapi_rasp.log`
+- IAST SQLite: `logs/fastapi_iast.db`
+
+主要观测路由（启动时会在控制台打印随机 token，例如 `/_iast_abcdwxyz`）：
+
+- `/{prefix}_{token}`
+- `/{prefix}_{token}/summary`
+- `/{prefix}_{token}/traffic`
+- `/{prefix}_{token}/events`
+- `/{prefix}_{token}/findings`

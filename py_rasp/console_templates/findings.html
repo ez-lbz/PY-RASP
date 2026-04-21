@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="table-topbar">
+    <div class="table-summary">Total {{ pagination.total }} findings</div>
+    <div class="table-summary">Page {{ pagination.current }} / {{ pagination.total_pages }}</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+    <thead>
+      <tr>
+        <th>Created</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Severity</th>
+        <th>Confidence</th>
+        <th>Status</th>
+        <th>Request</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in listing['items'] %}
+      <tr>
+        <td class="mono" data-ts="{{ item.created_at }}">{{ item.created_at }}</td>
+        <td>{{ item.title }}</td>
+        <td><span class="mono">{{ item.category }}</span></td>
+        <td><span class="badge badge-{{ item.severity }}">{{ item.severity }}</span></td>
+        <td>{{ item.confidence }}</td>
+        <td>{{ item.status }}</td>
+        <td><a class="mono" href="/console/requests/{{ item.request_id }}">{{ item.request_id }}</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-row">No findings found</td></tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    {% if pagination.has_prev %}
+      <a class="pager-btn" href="?page={{ pagination.prev_page }}&page_size={{ pagination.page_size }}">Previous</a>
+    {% else %}
+      <span class="pager-btn is-disabled">Previous</span>
+    {% endif %}
+    {% if pagination.has_next %}
+      <a class="pager-btn" href="?page={{ pagination.next_page }}&page_size={{ pagination.page_size }}">Next</a>
+    {% else %}
+      <span class="pager-btn is-disabled">Next</span>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

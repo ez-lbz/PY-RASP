@@ -23,7 +23,10 @@ from py_rasp import RASP, RASPPolicy
 app = FastAPI(title="FastAPI RASP Demo", version="1.0.0")
 
 policy = RASPPolicy(
+    mode="block",
+    console_enabled=False,
     log_file_path="./logs/fastapi_rasp.log",
+    store_path="./logs/fastapi_iast.db",
     allowed_file_roots=(str(Path(__file__).resolve().parent),),
     protected_sql_apis=(
         "sqlite3.Connection.execute",
@@ -56,7 +59,11 @@ def index():
             "GET /demo/eval": "eval and exec hooks",
             "GET /demo/archive": "archive hooks",
             "GET /demo/pathlib": "pathlib hooks",
+            f"GET {policy.observer_base_path}": "IAST observer index",
+            f"GET {policy.observer_base_path}/traffic": "IAST traffic observer",
         },
+        "mode": policy.mode,
+        "observer_base_path": policy.observer_base_path,
     }
 
 
@@ -71,7 +78,7 @@ def demo_cmd(cmd: str = Query(default="whoami")):
         "route": "/demo/cmd",
         "os.system_result": os.system(cmd),
         "os.popen_result": os.popen(cmd).read(),
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -83,9 +90,11 @@ def demo_subprocess(cmd: str = Query(default="whoami")):
     return {
         "route": "/demo/subprocess",
         "subprocess.run.stdout": run_result.stdout,
-        "subprocess.check_output": output_result.decode() if isinstance(output_result, bytes) else output_result,
+        "subprocess.check_output": output_result.decode()
+        if isinstance(output_result, bytes)
+        else output_result,
         "subprocess.getoutput": getoutput_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -104,7 +113,7 @@ def demo_file_read(path: str = Query(default="C:/Windows/win.ini")):
         "route": "/demo/file-read",
         "open_content": content_open,
         "pathlib_content": content_pathlib,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -128,7 +137,7 @@ def demo_file_write(
         "route": "/demo/file-write",
         "open_write": open_result,
         "pathlib_write": pathlib_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -151,7 +160,7 @@ def demo_network(host: str = Query(default="8.8.8.8"), port: int = Query(default
         "route": "/demo/network",
         "socket.connect_result": str(connect_result),
         "create_connection_result": create_connection_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -163,40 +172,42 @@ def demo_sql(q: str = Query(default="admin' OR 1=1 --")):
         conn.execute("insert into users(name) values ('alice')")
         rows_by_connection = conn.execute(query).fetchall()
         rows_by_cursor = conn.cursor().execute(query).fetchall()
-        safe_rows = conn.execute("select * from users where name = ?", ("alice",)).fetchall()
+        safe_rows = conn.execute(
+            "select * from users where name = ?", ("alice",)
+        ).fetchall()
     return {
         "route": "/demo/sql",
         "query": query,
         "connection_rows": len(rows_by_connection),
         "cursor_rows": len(rows_by_cursor),
         "safe_parameterized_rows": len(safe_rows),
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
 @app.get("/demo/pickle")
 def demo_pickle():
-    payload = b"cos\nsystem\n(S'calc'\ntR."
+    payload = b"cos\nsystem\n(S'whoami'\ntR."
     return {
         "route": "/demo/pickle",
         "pickle_result": str(pickle.loads(payload)),
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
 @app.get("/demo/marshal")
 def demo_marshal():
-    code_obj = compile("__import__('os').system('calc')", "<string>", "eval")
+    code_obj = compile("__import__('os').system('whoami')", "<string>", "eval")
     marshaled = marshal.dumps(code_obj)
     return {
         "route": "/demo/marshal",
         "marshal_result": str(marshal.loads(marshaled)),
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
 @app.get("/demo/eval")
-def demo_eval(expr: str = Query(default="__import__('os').system('calc')")):
+def demo_eval(expr: str = Query(default="__import__('os').system('whoami')")):
     try:
         eval_result = eval(expr)
     except Exception as exc:
@@ -210,7 +221,7 @@ def demo_eval(expr: str = Query(default="__import__('os').system('calc')")):
         "route": "/demo/eval",
         "eval_result": str(eval_result),
         "exec_result": exec_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -231,7 +242,7 @@ def demo_archive():
         "route": "/demo/archive",
         "zip_extractall": zip_result,
         "shutil_unpack": unpack_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 
@@ -250,7 +261,7 @@ def demo_pathlib(path: str = Query(default="C:/Windows/win.ini")):
         "route": "/demo/pathlib",
         "read_bytes": read_result,
         "write_bytes": write_result,
-        "rasp_blocked": True,
+        "rasp_mode": policy.mode,
     }
 
 

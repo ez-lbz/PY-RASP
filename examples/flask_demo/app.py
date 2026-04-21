@@ -23,6 +23,7 @@ from py_rasp import RASP, RASPPolicy
 app = Flask(__name__)
 
 policy = RASPPolicy(
+    mode="block",
     log_file_path="./logs/flask_rasp.log",
     allowed_file_roots=(str(Path(__file__).resolve().parent),),
     protected_sql_apis=(
@@ -90,7 +91,9 @@ def demo_subprocess():
         {
             "route": "/demo/subprocess",
             "subprocess.run.stdout": run_result.stdout,
-            "subprocess.check_output": output_result.decode() if isinstance(output_result, bytes) else output_result,
+            "subprocess.check_output": output_result.decode()
+            if isinstance(output_result, bytes)
+            else output_result,
             "subprocess.getoutput": getoutput_result,
             "rasp_blocked": True,
         }
@@ -180,7 +183,9 @@ def demo_sql():
         conn.execute("insert into users(name) values ('alice')")
         rows_by_connection = conn.execute(query).fetchall()
         rows_by_cursor = conn.cursor().execute(query).fetchall()
-        safe_rows = conn.execute("select * from users where name = ?", ("alice",)).fetchall()
+        safe_rows = conn.execute(
+            "select * from users where name = ?", ("alice",)
+        ).fetchall()
     return jsonify(
         {
             "route": "/demo/sql",

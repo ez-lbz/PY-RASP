@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }} - PY-RASP IAST</title>
+    <link rel="stylesheet" href="/console-static/app.css" />
+  </head>
+  <body data-refresh-seconds="{{ auto_refresh_seconds }}">
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand-wrap">
+          <div class="brand">PY-RASP IAST</div>
+          <div class="brand-sub">observe-first runtime console</div>
+        </div>
+        <nav class="nav">
+          <a class="nav-link {% if active_page == 'dashboard' %}is-active{% endif %}" href="/console">Dashboard</a>
+          <a class="nav-link {% if active_page == 'traffic' %}is-active{% endif %}" href="/console/traffic">Traffic</a>
+          <a class="nav-link {% if active_page == 'events' %}is-active{% endif %}" href="/console/events">Events</a>
+          <a class="nav-link {% if active_page == 'findings' %}is-active{% endif %}" href="/console/findings">Findings</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="nav-link" href="/docs" target="_blank" rel="noreferrer">API Docs</a>
+        </div>
+      </aside>
+      <main class="content">
+        <header class="page-header">
+          <div>
+            <h1>{{ title }}</h1>
+            <p class="page-subtitle">runtime request intelligence and sink-level evidence</p>
+          </div>
+          <div class="page-meta">Auto refresh: {{ auto_refresh_seconds }}s</div>
+        </header>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="/console-static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="cards">
+  <article class="card">
+    <div class="label">Total Requests</div>
+    <div class="value">{{ summary.total_requests }}</div>
+  </article>
+  <article class="card">
+    <div class="label">Hook Requests</div>
+    <div class="value">{{ summary.hook_requests }}</div>
+  </article>
+  <article class="card">
+    <div class="label">Finding Requests</div>
+    <div class="value">{{ summary.finding_requests }}</div>
+  </article>
+  <article class="card">
+    <div class="label">Blocked Requests</div>
+    <div class="value">{{ summary.blocked_requests }}</div>
+  </article>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <h2>Top Actions</h2>
+    <table>
+      <thead><tr><th>Action</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for item in summary.top_actions %}
+          <tr><td>{{ item.action }}</td><td>{{ item.total }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="empty-row">No event data yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+  <article class="panel">
+    <h2>Top Paths</h2>
+    <table>
+      <thead><tr><th>Path</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for item in summary.top_paths %}
+          <tr><td>{{ item.path }}</td><td>{{ item.total }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="empty-row">No request data yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <h2>Top Finding Categories</h2>
+    <table>
+      <thead><tr><th>Category</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for item in summary.top_categories %}
+          <tr><td>{{ item.category }}</td><td>{{ item.total }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="empty-row">No findings yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+  <article class="panel">
+    <h2>Last 60m Timeline Buckets</h2>
+    <div class="grid-two">
+      <div>
+        <div class="table-summary">Requests / minute</div>
+        <table>
+          <thead><tr><th>Minute</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in timeline.request_series %}
+              <tr><td class="mono" data-ts="{{ item.ts }}">{{ item.ts }}</td><td>{{ item.total }}</td></tr>
+            {% else %}
+              <tr><td colspan="2" class="empty-row">No request timeline data</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="table-summary">Findings / minute</div>
+        <table>
+          <thead><tr><th>Minute</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in timeline.finding_series %}
+              <tr><td class="mono" data-ts="{{ item.ts }}">{{ item.ts }}</td><td>{{ item.total }}</td></tr>
+            {% else %}
+              <tr><td colspan="2" class="empty-row">No finding timeline data</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

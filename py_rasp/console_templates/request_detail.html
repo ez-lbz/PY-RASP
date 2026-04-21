@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="cards">
+  <article class="card"><div class="label">Request ID</div><div class="small mono">{{ detail.request.request_id }}</div></article>
+  <article class="card"><div class="label">Method</div><div class="value">{{ detail.request.method }}</div></article>
+  <article class="card"><div class="label">Path</div><div class="small">{{ detail.request.path }}</div></article>
+  <article class="card"><div class="label">Status</div><div class="value">{{ detail.request.status_code }}</div></article>
+  <article class="card"><div class="label">Duration</div><div class="value">{{ detail.request.duration_ms or '-' }}</div></article>
+  <article class="card"><div class="label">Client IP</div><div class="value">{{ detail.request.client_ip }}</div></article>
+</section>
+
+<section class="grid-two">
+  <article class="panel">
+    <h2>Request Inputs</h2>
+    <pre>{{ detail.request.request_inputs_json | tojson(indent=2) }}</pre>
+  </article>
+  <article class="panel">
+    <h2>JSON Body</h2>
+    <pre>{{ detail.request.json_body | tojson(indent=2) }}</pre>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Event Timeline</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Action</th><th>API</th><th>Target</th><th>Blocked</th></tr></thead>
+      <tbody>
+        {% for event in detail.events %}
+        <tr>
+          <td class="mono" data-ts="{{ event.ts }}">{{ event.ts }}</td>
+          <td><span class="mono">{{ event.action }}</span></td>
+          <td class="path-cell" title="{{ event.api }}">{{ event.api }}</td>
+          <td class="path-cell" title="{{ event.target }}">{{ event.target }}</td>
+          <td>{% if event.blocked %}<span class="badge badge-high">true</span>{% else %}false{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No timeline events</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Findings</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Category</th><th>Severity</th><th>Confidence</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for finding in detail.findings %}
+        <tr>
+          <td>{{ finding.title }}</td>
+          <td><span class="mono">{{ finding.category }}</span></td>
+          <td><span class="badge badge-{{ finding.severity }}">{{ finding.severity }}</span></td>
+          <td>{{ finding.confidence }}</td>
+          <td>{{ finding.status }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No findings</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

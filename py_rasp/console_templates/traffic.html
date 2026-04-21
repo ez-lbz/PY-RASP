@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel">
+  <div class="table-topbar">
+    <div class="table-summary">Total {{ pagination.total }} requests</div>
+    <div class="table-summary">Page {{ pagination.current }} / {{ pagination.total_pages }}</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+    <thead>
+      <tr>
+        <th>Started</th>
+        <th>Method</th>
+        <th>Path</th>
+        <th>Status</th>
+        <th>Duration ms</th>
+        <th>Hook</th>
+        <th>Findings</th>
+        <th>Blocked</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in listing['items'] %}
+      <tr>
+        <td class="mono" data-ts="{{ item.started_at }}">{{ item.started_at }}</td>
+        <td><span class="badge badge-low">{{ item.method }}</span></td>
+        <td class="path-cell" title="{{ item.path }}">{{ item.path }}</td>
+        <td>{{ item.status_code }}</td>
+        <td>{{ item.duration_ms or '-' }}</td>
+        <td>{{ item.hook_count }}</td>
+        <td>{{ item.finding_count }}</td>
+        <td>{{ item.blocked_count }}</td>
+        <td><a href="/console/requests/{{ item.request_id }}">open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty-row">No requests found</td></tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    {% if pagination.has_prev %}
+      <a class="pager-btn" href="?page={{ pagination.prev_page }}&page_size={{ pagination.page_size }}">Previous</a>
+    {% else %}
+      <span class="pager-btn is-disabled">Previous</span>
+    {% endif %}
+    {% if pagination.has_next %}
+      <a class="pager-btn" href="?page={{ pagination.next_page }}&page_size={{ pagination.page_size }}">Next</a>
+    {% else %}
+      <span class="pager-btn is-disabled">Next</span>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

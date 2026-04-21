@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import os
 import sys
@@ -13,7 +13,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 
 class RaspDemoConfig(AppConfig):
-    name            = "rasp_demo"
+    name = "rasp_demo"
     default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self) -> None:
@@ -21,6 +21,7 @@ class RaspDemoConfig(AppConfig):
 
         importlib.import_module("rasp_demo.urls")
         policy = RASPPolicy(
+            mode="block",
             log_file_path=os.path.join(
                 os.path.dirname(__file__), "logs", "django_rasp.log"
             ),
@@ -35,4 +36,3 @@ class RaspDemoConfig(AppConfig):
             ),
         )
         RASP(policy=policy).install()
-
